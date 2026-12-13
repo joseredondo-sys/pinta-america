@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ca"><head><meta charset="utf-8">
 <title>Pinta Amèrica</title>
-<meta name="claude:search" content="Joc d'estudi en català per aprendre els 31 països d'Amèrica d'una llista escolar. S'hi juga de sis maneres: targetes, trobar el país al mapa, triar el nom, escriure'l, dir-los tots de memòria contra rellotge i aparellar capitals. Mapa turquesa on cada país es pinta amb retolador fluorescent a mesura que s'aprèn. Geography quiz, map game, flashcards.">
+<meta name="claude:search" content="Joc d'estudi en català per aprendre els 31 països d'Amèrica d'una llista escolar. S'hi juga de sis maneres: targetes, trobar el país al mapa, triar el nom, escriure'l, dir-los tots de memòria contra rellotge i aparellar capitals. Cada encert dona punts, es puja de nivell i es guanyen 16 medalles. Mapa turquesa on cada país es pinta amb retolador fluorescent a mesura que s'aprèn. Geography quiz, map game, flashcards.">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232bb3cf'/%3E%3Cpath d='M10 12h12v16H10zM13 7l6-4v7h-6z' fill='%2362d977' stroke='%2310263f' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;600;800&display=swap">
@@ -20,28 +20,35 @@ button{border:0;background:none;cursor:pointer;min-height:44px;-webkit-tap-highl
 h1,h2,p{margin:0}
 h1{font-size:clamp(32px,4.4vw,50px);line-height:1;font-weight:800;letter-spacing:-.02em}
 h2{font-size:clamp(23px,2.6vw,32px);line-height:1.12;font-weight:800}
-#app{height:100%;display:grid;grid-template-rows:minmax(150px,1fr) auto}
+/* L'alçada del panell és fixa a cada joc: així el mapa no canvia de mida mentre es juga */
+body{--ph:60%}body[data-m=troba]{--ph:min(310px,62%)}body[data-m=targetes]{--ph:min(340px,62%)}body[data-m=quin]{--ph:min(410px,64%)}body[data-m=escriu],body[data-m=memoria]{--ph:min(356px,64%)}body[data-m=capitals]{--ph:min(440px,66%)}body[data-m=medalles]{--ph:68%}
+#app{height:100%;display:grid;grid-template-rows:minmax(0,1fr) var(--ph)}
 #mapa{position:relative;overflow:hidden}
 #svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block;user-select:none;-webkit-user-select:none}
-#panel{background:var(--panel);box-shadow:0 0 0 2.5px #10263f;border-radius:22px 22px 0 0;padding:14px 16px max(14px,env(safe-area-inset-bottom,0px));max-height:62vh;overflow-y:auto;position:relative}
+#panel{background:var(--panel);box-shadow:0 0 0 2.5px #10263f;border-radius:22px 22px 0 0;padding:14px 16px max(14px,env(safe-area-inset-bottom,0px));overflow-y:auto;position:relative}
+.v{min-height:100%;display:flex;flex-direction:column}.v>*{flex:none}.v #peu{position:sticky;bottom:0;margin-top:auto;padding-top:10px;background:var(--panel)}
 @media (min-width:860px),(min-width:620px) and (max-height:520px){#app{grid-template-rows:none;grid-template-columns:minmax(0,1fr) minmax(330px,40%)}
-#panel{border-radius:0;max-height:none;height:100%;padding:clamp(16px,3vw,44px);display:flex;flex-direction:column;justify-content:safe center}}
+#panel{border-radius:0;height:100%;padding:clamp(16px,3vw,44px);display:flex;flex-direction:column;justify-content:safe center}.v{min-height:min(470px,100%)}}
 /* mapa */
 .p{stroke:#10263f;stroke-width:.9;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .cx{fill:var(--ctx);stroke:none}
 .mar{fill:#fff;opacity:.75;font-weight:600;font-style:italic;text-anchor:middle;pointer-events:none}
 .ona{fill:none;stroke:#fff;opacity:.35;stroke-width:4;stroke-linecap:round}
 .tag{font-weight:800;font-size:17px;text-anchor:middle;fill:#10263f;stroke:#fff;stroke-width:5;paint-order:stroke;stroke-linejoin:round;pointer-events:none}
-.ring{fill:none;stroke:#4a2fd0;stroke-width:4;vector-effect:non-scaling-stroke;pointer-events:none;transform-box:fill-box;transform-origin:center;animation:bat 1.3s ease-in-out infinite}
-@keyframes bat{50%{transform:scale(1.35);opacity:.45}}
+.ring{fill:none;stroke:#4a2fd0;stroke-width:4;vector-effect:non-scaling-stroke;pointer-events:none;animation:bat 1.6s ease-in-out infinite}
+@keyframes bat{50%{opacity:.35}}
 .ctrl{position:absolute;right:12px;top:12px;display:grid;gap:8px}
 .ctrl button{width:44px;height:44px;border-radius:14px;background:#fff;color:#10263f;display:grid;place-items:center;border:2.5px solid #10263f}
 .ctrl svg{width:22px;height:22px}
 #info{position:absolute;left:12px;right:12px;bottom:12px;max-width:420px;background:#fff;color:#10263f;border-radius:18px;padding:12px 52px 12px 16px;border:2.5px solid #10263f}
-#info[hidden]{display:none}
+[hidden]{display:none!important}#info.dalt{bottom:auto!important;top:12px;right:68px}
+#vistes{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;display:flex;background:#fff;border:2.5px solid #10263f;border-radius:24px;overflow:hidden}
+#vistes button{color:#10263f;padding:0 12px;font-weight:600}#vistes [aria-pressed=true]{background:#10263f;color:#fff}
+#fora{position:absolute;left:12px;right:68px;top:12px;margin:auto;width:fit-content;background:#4a2fd0;color:#fff;border:2.5px solid #10263f;border-radius:16px;padding:8px 14px;font-weight:600;line-height:1.2}
+#avis{position:absolute;left:12px;top:12px;max-width:calc(100% - 84px);display:flex;gap:10px;align-items:center;background:#fff;color:#10263f;border:2.5px solid #10263f;border-radius:18px;padding:8px 16px 8px 10px;z-index:3;line-height:1.2;pointer-events:none}#avis b{display:block}#avis .med{width:40px}
 #info b{font-size:22px;font-weight:800;line-height:1.1}#info p{font-size:15px;margin-top:3px}
 #info button{position:absolute;right:4px;top:4px;width:44px;height:44px;font-size:24px}
-@media not all and (min-width:860px){@media not all and (min-width:620px) and (max-height:520px){.baix #info{bottom:30px}#panel{margin-top:-18px;z-index:2}}}
+@media not all and (min-width:860px){@media not all and (min-width:620px) and (max-height:520px){.baix #info{bottom:30px}#vistes{bottom:27px}#panel{margin-top:-18px;z-index:2}}}
 /* fluorescent */
 mark{background:linear-gradient(transparent 12%,var(--m,var(--nord)) 12% 90%,transparent 90%);color:#10263f;padding:.02em .18em;border-radius:.2em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .cap{display:flex;gap:12px;align-items:center;justify-content:space-between}
@@ -66,6 +73,16 @@ details{margin-top:12px}summary{cursor:pointer;min-height:44px;display:flex;alig
 .llista div{display:flex;flex-wrap:wrap;gap:6px}
 .llista button{padding:0 12px;border-radius:12px;background:var(--fill)}
 .peu{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:14px;color:var(--soft);margin-top:8px}.peu button{text-decoration:underline;padding:0}
+/* punts i medalles */
+.med{width:46px;height:auto;flex:none;display:block}
+.nv{display:block;flex:1}.nv>span:first-child{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.nv b{font-size:18px}.nv .bar{height:12px;margin:5px 0 4px;background:color-mix(in srgb,var(--ink) 14%,var(--panel))}.nv small{font-size:14px;color:var(--soft);display:block;line-height:1.25}
+.fitxa{display:flex;gap:14px;align-items:center;width:100%;text-align:start;background:var(--fill);border-radius:18px;padding:12px 14px;margin-top:12px}.fitxa:hover{background:color-mix(in srgb,var(--nord) 30%,var(--panel))}
+.mm{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:14px;font-weight:600;line-height:1.1;text-align:center;flex:none}.mm .med{width:34px}
+.meds{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px 18px}
+.meds li{display:flex;gap:12px;align-items:flex-start}.meds li>span{flex:1}.meds b{display:block;font-size:17px;line-height:1.2}.meds li>span>span{font-size:15px;color:var(--soft);line-height:1.25;display:block}.meds .bar{height:8px;margin:6px 0 2px}.meds small{font-size:14px;color:var(--soft)}
+.pts{display:flex;align-items:center;gap:3px;font-variant-numeric:tabular-nums}.pts svg,.guany svg{width:22px;height:22px;flex:none}
+.guany{background:var(--fill);border-radius:18px;padding:12px 14px;margin-top:12px;display:grid;gap:6px}.guany p{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.guany>p b{font-size:22px}.guany>p small{font-size:15px;color:var(--soft)}
+.noves{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-weight:600}.noves span{display:flex;align-items:center;gap:8px}
 /* joc */
 .top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .top button{width:44px;height:44px;border-radius:14px;background:var(--fill);font-size:22px;flex:none}
@@ -76,7 +93,7 @@ details{margin-top:12px}summary{cursor:pointer;min-height:44px;display:flex;alig
 .b{min-height:48px}.b.f{background:var(--acc);color:var(--onacc)}
 .op .ok{background:var(--m);color:#10263f}.op .ko{background:var(--bad);color:var(--panel)}.op .sel{outline:3px solid var(--acc);outline-offset:-3px}
 .op button:disabled{cursor:default}.op .fet{opacity:.75}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.row .b{flex:1 1 130px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.row .b{flex:1 1 130px}.tres .b{flex:1 1 90px;padding:8px}
 input{width:100%;height:54px;border-radius:16px;border:2.5px solid var(--ink);background:var(--panel);padding:0 16px;font-size:20px;font-weight:600;margin-top:10px}
 .carta{display:grid;place-content:center;justify-items:center;text-align:center;gap:6px;width:100%;min-height:150px;border-radius:20px;background:var(--fill);padding:14px 18px;font-weight:400}
 .carta.gir{animation:gir .35s;background:color-mix(in srgb,var(--m) 22%,var(--panel))}@keyframes gir{from{transform:rotateX(80deg)}}
@@ -85,6 +102,9 @@ input{width:100%;height:54px;border-radius:16px;border:2.5px solid var(--ink);ba
 .gran{font-size:clamp(44px,8vw,76px);font-weight:800;line-height:1}
 .rev{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rev button{border-radius:12px;background:var(--fill);padding:0 12px;font-weight:600}
 @media(max-width:420px){.modes button{padding:8px;gap:8px;grid-template-columns:36px minmax(0,1fr)}.modes svg{width:36px;height:36px;padding:6px}.zones button{padding:0 9px}}
+@media(max-height:700px) and (max-width:619px){.ctrl{grid-template-columns:44px 44px}#info.dalt,#fora{right:120px}}
+/* teclat obert */
+@media(max-height:480px) and (max-width:619px){body[data-m]{--ph:max(50%,194px)}.msg{margin-top:4px;line-height:1.2}.v #peu{margin-top:auto;padding-top:4px}.row .b{min-height:44px}.v h2,.zc{display:none}.ctrl{grid-template-columns:none;grid-auto-flow:column}.ctrl button:first-child,.ctrl button:last-child{display:none}#panel{padding-top:8px;padding-bottom:6px}.top{margin-bottom:2px}#vistes button{min-height:36px}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="app">
@@ -94,11 +114,15 @@ input{width:100%;height:54px;border-radius:16px;border:2.5px solid var(--ink);ba
    <button data-a="so" id="so" aria-label="So"></button>
    <button data-a="mes" aria-label="Apropa el mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
    <button data-a="menys" aria-label="Allunya el mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+   <button data-a="base" aria-label="Torna a la vista sencera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
   </div>
+  <div id="vistes" role="group" aria-label="Zona del mapa que es veu" hidden><button data-a="vista" data-v="tot">Tot</button><button data-a="vista" data-v="nord">Nord</button><button data-a="vista" data-v="central">Central</button><button data-a="vista" data-v="carib">Carib</button><button data-a="vista" data-v="sud">Sud</button></div>
+  <button id="fora" data-a="base" hidden>El país és fora de la vista. Mostra'l</button>
   <div id="info" aria-live="polite" hidden></div>
+  <div id="avis" role="status" hidden></div>
  </div>
  <main id="panel"></main>
 </div>
-<script src="mapa.js"></script>
-<script src="joc.js"></script>
+<script src="mapa.js?v=2"></script>
+<script src="joc.js?v=2"></script>
 </body></html>
