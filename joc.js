@@ -104,7 +104,7 @@ const ves = (to, dur = 480) => {
 // El mapa només es mou quan ho demana qui juga: zones, + i −, pessic o arrossegar
 let vista0 = 'tot', objectiu = null;
 const pestanyes = () => S && S.z === 'tot' ? 56 : 0;
-const enquadra = z => { vista0 = z; caixa = Z[z][1]; marge = pestanyes(); ves(calc(caixa, marge + solap()), 0); pintaVistes(); };
+const enquadra = z => { W = svg.clientWidth || 1; H = svg.clientHeight || 1; vista0 = z; caixa = Z[z][1]; marge = pestanyes(); ves(calc(caixa, marge + solap()), 0); pintaVistes(); };
 const pintaVistes = () => { const v = $('#vistes'); v.hidden = !pestanyes(); v.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', !!caixa && b.dataset.v === vista0)); };
 const fora = i => { const [x, y] = MAPA[i].c, a = V.x + x * V.k, b = V.y + y * V.k; return a < 6 || a > W - 6 || b < 6 || b > H - solap() - 6; };
 const avisFora = () => { $('#fora').hidden = !(objectiu && fora(objectiu)); };
